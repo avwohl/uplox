@@ -1276,7 +1276,7 @@ IDENT_TYPE   = 'IDENT_TYPE_SYNTHETIC_NEVER_EMITTED'
 
 <iteration_statement> : 'while' '(' <condition> ')' <statement>
                       | 'do' <statement> 'while' '(' <expression> ')' ';'
-                      | 'for' '(' <for_init> <expression_opt> ';' <for_update_opt> ')' <statement>
+                      | 'for' '(' <for_init> <for_condition_opt> ';' <for_update_opt> ')' <statement>
                       | 'for' '(' <for_range_declaration> ':' <expression> ')' <statement>
                       ;
 
@@ -1286,6 +1286,12 @@ IDENT_TYPE   = 'IDENT_TYPE_SYNTHETIC_NEVER_EMITTED'
 # specifically so a top-level comma doesn't collide with
 # argument-list separators, so the for-update slot needs its
 # own list non-terminal.
+# [stmt.iter]: the for-statement's condition is a `condition`, so it may
+# declare a variable: `for (int i = 0; T x = f(i); ++i)`, `for (;T x{a};)`.
+<for_condition_opt> : <condition>
+                    |
+                    ;
+
 <for_update_opt> : <for_update>
                  |
                  ;
@@ -1484,6 +1490,7 @@ IDENT_TYPE   = 'IDENT_TYPE_SYNTHETIC_NEVER_EMITTED'
 
 <postfix_expr> : <primary_expr>
                | <postfix_expr> '[' <expression> ']'
+               | <postfix_expr> '[' <braced_init_list> ']'
                | <postfix_expr> '(' <expression_list_opt> ')'
                | <postfix_expr> '.' <unqualified_id>
                | <postfix_expr> '.' 'template' <unqualified_id>
