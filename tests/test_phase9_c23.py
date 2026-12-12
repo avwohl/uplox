@@ -61,11 +61,9 @@ def test_c23_no_conflicts(built):
 
 def test_c23_state_count_in_range(built):
     _scanner, table = built
-    # 1649 → 2645 once the C23 type / qualifier / static_assert / typeof
-    # / asm / nullptr / alignof / __real__ / __imag__ / FLOAT_LIT
-    # additions land; → 3566 with later grammar growth. Slack stays
-    # generous; flag if it explodes.
-    assert 700 <= len(table.states) <= 3800, len(table.states)
+    # Selection headers, case ranges, and the other 3.3.2 grammar
+    # additions grew the table from 3566 to 4300 states.
+    assert 700 <= len(table.states) <= 4500, len(table.states)
 
 
 def test_c_simple_function_definition(built):
@@ -709,16 +707,10 @@ int main(void) {
     assert isinstance(tree, ParseNode)
 
 
-def test_c_variadic_requires_one_named_param(built):
-    """Per C, `...` cannot appear as the only parameter; the grammar enforces
-    this by requiring `parameter_list COMMA ELLIPSIS` rather than a bare
-    ELLIPSIS."""
+def test_c_variadic_function_without_named_parameters(built):
     scanner, table = built
-    src = "int bad(...);\n"
-    from uplox.parse.runtime import ParseError
-
-    with pytest.raises(ParseError):
-        parse_str(scanner, table, src)
+    tree = parse_str(scanner, table, "int variadic(...);\n")
+    assert isinstance(tree, ParseNode) and tree.kind == "translation_unit"
 
 
 def test_c_multiline_preprocessor_macro(built):

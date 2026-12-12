@@ -5,6 +5,14 @@ All notable changes to uplox land here. Format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for the public
 surface (CLI, JSON bundle schema, Python API, hook firing points).
 
+## 3.3.2 — 2026-12-12
+
+- Extend the C grammar with explicit octal literals, `_Countof`, case
+  ranges, declaration conditions, named loop control, and additional
+  forms of variadic parameters and static assertions.
+- Extend the C++ grammar to accept declarations in `for` conditions and
+  braced initializer lists in subscripts.
+
 ## 3.3.1 — 2026-09-19
 
 One grammar fix: the bundled PL/M grammars applied C escape semantics to
